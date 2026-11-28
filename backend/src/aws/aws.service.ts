@@ -8,10 +8,13 @@ export class AwsService {
     private bucket = process.env.AWS_BUCKET ?? '';
     private s3 = new S3Client({
         region: process.env.AWS_REGION ?? 'us-east-2',
-        credentials: {
-            accessKeyId: process.env.AWS_ACCESS_KEY_ID ?? '',
-            secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY ?? '',
-        },
+        // Sin llaves en el .env (ej. en EC2) el SDK usa el rol IAM de la instancia
+        credentials: process.env.AWS_ACCESS_KEY_ID
+            ? {
+                  accessKeyId: process.env.AWS_ACCESS_KEY_ID,
+                  secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY ?? '',
+              }
+            : undefined,
     });
 
     // Sube el archivo al bucket y regresa su llave (ej. "identities/1732212345.pdf")
