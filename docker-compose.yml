@@ -41,6 +41,7 @@ services:
     build: ./frontend
     restart: always
     environment:
+      TZ: America/Mexico_City
       API_URL: http://backend:4000
     ports:
       - '3000:3000'
