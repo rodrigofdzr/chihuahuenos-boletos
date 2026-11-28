@@ -1,0 +1,3 @@
+export const IDENTITIES_FOLDER = 'identities';
+export const ALLOWED_FILE_TYPES = ['image/jpeg', 'image/png', 'application/pdf'];
+export const MAX_FILE_SIZE = 5 * 1024 * 1024;
