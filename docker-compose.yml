@@ -1,0 +1,51 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: always
+    environment:
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+      POSTGRES_DB: ${DB_NAME:-chihuahuenos}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${DB_USER:-postgres}']
+      interval: 3s
+      retries: 10
+
+  backend:
+    build: ./backend
+    restart: always
+    environment:
+      TZ: America/Mexico_City
+      PORT: 4000
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
+      DB_NAME: ${DB_NAME:-chihuahuenos}
+      JWT_KEY: ${JWT_KEY:-cambia-esta-llave-en-produccion}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@chihuahuenos.com}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin12345}
+      AWS_REGION: ${AWS_REGION:-us-east-2}
+      AWS_BUCKET: ${AWS_BUCKET:-}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+    ports:
+      - '4000:4000'
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    restart: always
+    environment:
+      API_URL: http://backend:4000
+    ports:
+      - '3000:3000'
+    depends_on:
+      - backend
+
+volumes:
+  db-data:
